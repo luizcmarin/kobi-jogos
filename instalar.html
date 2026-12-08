@@ -1,0 +1,578 @@
+<!doctype html>
+<!--
+    A página de instalação do Kobi Jogos: https://jogos.luizcmarin.com.br/instalar.html
+
+    É o endereço para mandar a quem vai usar o app. Fica em `public/`, sai no build ao lado do
+    `index.html` e entra no precache (o `globPatterns` leva todo `.html`): com o service worker no
+    aparelho, a navegação até aqui é respondida pelo cache, e não pelo fallback do app.
+
+    É a do Kobi Gota (o folheto de passos do Note), com o texto e a cor do Jogos, e só em
+    português: o app é só pt-BR (`PLANO.md`, decisão 3), e o seletor de idioma saiu com o
+    dicionário do script. Ela não usa nada do pacote — nem o Kit, nem o dicionário —, para abrir
+    inteira mesmo onde o app não abre. A letra é a do sistema.
+
+    O `<link rel="manifest">` é o do app: com ele o Chrome oferece a instalação daqui mesmo (o
+    `beforeinstallprompt`), e o botão "Instalar agora" aparece. Com o app já instalado, aparecem o
+    "Criar o atalho" e o "Desinstalar", que levam aos passos de cada aparelho. O registro do service
+    worker é o mesmo do app: o app instalado daqui já abre sem internet.
+  -->
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Instalar o Kobi Jogos</title>
+  <meta name="description"
+    content="Como instalar o Kobi Jogos no Android, no iPhone e no computador. Grátis, sem conta, sem anúncio e sem internet depois da primeira abertura." />
+  <link rel="icon" href="./icons/kobi-jogos.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/kobi-jogos-apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#b3201f" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --fundo: #fbf3f2;
+      --superficie: #ffffff;
+      --tinta: #2a1210;
+      --tinta-suave: #6b4b48;
+      --marca: #b3201f;
+      --marca-forte: #8a1514;
+      --marca-fundo: #f8e3e1;
+      --sobre-marca: #ffffff;
+      --destaque: #1458a8;
+      --borda: #ecd0cd;
+      --alerta-fundo: #fff4cc;
+      --alerta-borda: #e0b400;
+      --letra: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fundo: #170e0d;
+        --superficie: #231716;
+        --tinta: #f4e7e6;
+        --tinta-suave: #c3a9a6;
+        --marca: #f08a84;
+        --marca-forte: #f7b5b0;
+        --marca-fundo: #3a1614;
+        --sobre-marca: #1d0706;
+        --destaque: #7fb2f0;
+        --borda: #452826;
+        --alerta-fundo: #3a3013;
+        --alerta-borda: #c99f12;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--tinta);
+      font: 1.15rem/1.55 var(--letra);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .folheto {
+      max-width: 36rem;
+      margin: 0 auto;
+      padding: max(1.5rem, env(safe-area-inset-top)) 18px max(3rem, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .capa {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .capa img {
+      width: 72px;
+      height: 72px;
+      flex: none;
+      border-radius: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    .capa p {
+      margin: 4px 0 0;
+      color: var(--tinta-suave);
+      font-size: 1.05rem;
+    }
+
+    .intro {
+      margin: 0;
+    }
+
+    .endereco {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--marca-fundo);
+      border: 2px solid var(--marca);
+    }
+
+    .endereco__acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 2px solid var(--marca);
+      background: var(--superficie);
+      color: var(--marca-forte);
+      font: 600 1.05rem var(--letra);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .botao--cheio {
+      background: var(--marca);
+      border-color: var(--marca);
+      color: var(--sobre-marca);
+    }
+
+    .botao:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--destaque);
+      outline-offset: 3px;
+    }
+
+    .estado {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--tinta-suave);
+      min-height: 1.4em;
+    }
+
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-wrap: balance;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2::before {
+      content: '';
+      width: 6px;
+      height: 1.2em;
+      border-radius: 3px;
+      background: var(--destaque);
+      flex: none;
+    }
+
+    .seu {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.1rem 0.6rem;
+      border-radius: 999px;
+      background: var(--marca);
+      color: var(--sobre-marca);
+    }
+
+    .nota {
+      margin: 0;
+      color: var(--tinta-suave);
+    }
+
+    ol.passos {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      counter-reset: passo;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    ol.passos li {
+      counter-increment: passo;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--superficie);
+      border: 1px solid var(--borda);
+    }
+
+    ol.passos li::before {
+      content: counter(passo);
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 50%;
+      background: var(--marca);
+      color: var(--sobre-marca);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ol.passos li>span {
+      min-width: 0;
+      padding-top: 0.2rem;
+    }
+
+    .alerta {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--alerta-fundo);
+      border-inline-start: 6px solid var(--alerta-borda);
+    }
+
+    ul.lista {
+      margin: 0;
+      padding-inline-start: 1.2em;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    a {
+      color: var(--marca-forte);
+    }
+
+    .rodape {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--tinta-suave);
+      border-top: 1px solid var(--borda);
+      padding-top: 16px;
+    }
+
+    strong {
+      font-weight: 800;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .botao {
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="folheto">
+    <header class="capa">
+      <img src="./icons/kobi-jogos-192.png" alt="" width="72" height="72" />
+      <div>
+        <h1>Instale o Kobi Jogos</h1>
+        <p>Passo a passo para o celular e o computador</p>
+      </div>
+    </header>
+
+    <p class="intro">
+      Sudoku, Campo Minado, Memória, Cobrinha, o Kobijong e outros jogos, num aplicativo grátis que
+      mora no seu celular. Sem conta, sem anúncio e sem som — e funciona sem internet depois da primeira abertura.
+    </p>
+
+    <div class="endereco">
+      <div class="endereco__acoes">
+        <button type="button" class="botao botao--cheio" id="instalar" data-t="instalar" hidden>
+          Instalar agora
+        </button>
+        <a class="botao botao--cheio" id="abrir" href="./" data-t="abrir">Abrir o Kobi Jogos</a>
+        <button type="button" class="botao" id="atalho" data-t="atalho" hidden>Criar o atalho</button>
+        <button type="button" class="botao" id="desinstalar" data-t="desinstalar" hidden>Desinstalar</button>
+      </div>
+      <p class="estado" id="estado" role="status"></p>
+    </div>
+
+    <section id="android" aria-labelledby="titulo-android">
+      <h2 id="titulo-android">
+        <span data-t="android">Celular ou tablet Android</span>
+        <span class="seu" data-t="seu" hidden>o seu</span>
+      </h2>
+      <ol class="passos">
+        <li>
+          <span data-t="and2">
+            Toque em <strong>Instalar agora</strong>, no alto da página. Se o botão não aparecer, abra
+            o menu do Chrome (os <strong>três pontinhos</strong>, no canto de cima) e toque em
+            <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.
+          </span>
+        </li>
+        <li>
+          <span data-t="and3">
+            Confirme em <strong>Instalar</strong>. O ícone vermelho do Kobi Jogos aparece na tela inicial.
+          </span>
+        </li>
+        <li><span data-t="sempre">Abra o app sempre por esse ícone.</span></li>
+      </ol>
+    </section>
+
+    <section id="ios" aria-labelledby="titulo-ios">
+      <h2 id="titulo-ios">
+        <span data-t="ios">iPhone ou iPad</span>
+        <span class="seu" data-t="seu" hidden>o seu</span>
+      </h2>
+      <p class="nota" data-t="iosReq">Precisa do iOS ou iPadOS 16.2 ou mais novo.</p>
+      <ol class="passos">
+        <li>
+          <span data-t="ios2">
+            Toque em <strong>Compartilhar</strong>, o quadrado com a seta para cima (no iPhone fica na
+            barra de baixo; no iPad, no alto).
+          </span>
+        </li>
+        <li><span data-t="ios3">Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</span></li>
+        <li>
+          <span data-t="ios4">
+            Toque em <strong>Adicionar</strong>. O ícone do Kobi Jogos aparece na Tela de Início.
+          </span>
+        </li>
+        <li><span data-t="sempre">Abra o app sempre por esse ícone.</span></li>
+      </ol>
+      <p class="alerta" data-t="iosNota">
+        <strong>Instale, não use só pelo Safari.</strong> Aberto só no navegador, o iPhone pode
+        apagar o que você guardou depois de sete dias sem uso. Instalado, isso não acontece.
+      </p>
+    </section>
+
+    <section id="computador" aria-labelledby="titulo-computador">
+      <h2 id="titulo-computador">
+        <span data-t="computador">Computador</span>
+        <span class="seu" data-t="seu" hidden>o seu</span>
+      </h2>
+      <ol class="passos">
+        <li>
+          <span data-t="pc2">
+            Clique em <strong>Instalar agora</strong>, no alto da página, ou no ícone de instalar que
+            aparece no fim da barra de endereço.
+          </span>
+        </li>
+        <li>
+          <span data-t="pc3">
+            Confirme em <strong>Instalar</strong>. O Kobi Jogos abre na própria janela e ganha um
+            atalho, como qualquer programa.
+          </span>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="titulo-primeira">
+      <h2 id="titulo-primeira"><span data-t="primeira">Na primeira abertura</span></h2>
+      <ul class="lista">
+        <li data-t="pri1">
+          Uma apresentação curta mostra o caminho, e a última página dela cria a
+          <strong>senha</strong> que tranca os dados. Ela é pedida a cada abertura.
+        </li>
+        <li data-t="pri3">
+          O <strong>Tutorial</strong>, dentro do app, explica cada tela, passo a passo.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="titulo-depois">
+      <h2 id="titulo-depois"><span data-t="depois">Depois de instalar</span></h2>
+      <ul class="lista">
+        <li data-t="dep2">
+          Tudo o que você cadastra fica <strong>só no seu aparelho</strong>, cifrado. Nada vai para
+          servidor nenhum, e nada sai dele a não ser quando você manda.
+        </li>
+        <li data-t="dep3">
+          Quando sair uma versão nova, o próprio app avisa. É só tocar no aviso para atualizar.
+        </li>
+      </ul>
+      <p class="alerta" data-t="backup">
+        <strong>Ninguém consegue recuperar uma senha esquecida</strong>, nem nós: sem ela, o único
+        caminho é apagar tudo do aparelho e restaurar um backup. E trocar de aparelho, desinstalar o
+        app ou limpar os dados do navegador também apaga o que está nele. Por isso, de tempos em
+        tempos, abra <strong>Sobre</strong> › <strong>Backup e restauração</strong>, toque em
+        <strong>Baixar backup</strong> e guarde o arquivo fora do aparelho, num lugar seguro: ele tem
+        os seus dados de saúde.
+      </p>
+    </section>
+
+    <section id="criar-atalho" aria-labelledby="titulo-atalho">
+      <h2 id="titulo-atalho" tabindex="-1"><span data-t="atTitulo">Para criar o atalho</span></h2>
+      <ul class="lista">
+        <li data-t="atAnd">
+          <strong>Android:</strong> abra a lista de apps do aparelho (deslize a tela inicial para cima),
+          toque e segure o Kobi Jogos e arraste-o para a tela inicial, ou toque em
+          <strong>Adicionar à tela inicial</strong>.
+        </li>
+        <li data-t="atIos">
+          <strong>iPhone ou iPad:</strong> o ícone é o próprio app. Se ele não está em nenhuma página da
+          Tela de Início, o app não está instalado: siga os passos do iPhone, acima.
+        </li>
+        <li data-t="atPc">
+          <strong>Computador:</strong> abra o Kobi Jogos e, com ele aberto, clique com o botão direito no
+          ícone dele na barra de tarefas e em <strong>Fixar na barra de tarefas</strong> (no Mac, no
+          Dock: <strong>Opções</strong> › <strong>Manter no Dock</strong>).
+        </li>
+      </ul>
+    </section>
+
+    <section id="desinstalacao" aria-labelledby="titulo-desinstalacao">
+      <h2 id="titulo-desinstalacao" tabindex="-1"><span data-t="desTitulo">Para desinstalar</span></h2>
+      <p class="alerta" data-t="desBackup">
+        <strong>Antes, baixe um backup</strong>, como explicado acima: desinstalar pode apagar tudo o
+        que o app guarda neste aparelho.
+      </p>
+      <ul class="lista">
+        <li data-t="desAnd">
+          <strong>Android:</strong> toque e segure o ícone do Kobi Jogos e toque em
+          <strong>Desinstalar</strong>.
+        </li>
+        <li data-t="desIos">
+          <strong>iPhone ou iPad:</strong> toque e segure o ícone do Kobi Jogos, toque em
+          <strong>Remover App</strong> e confirme.
+        </li>
+        <li data-t="desPc">
+          <strong>Computador:</strong> abra o Kobi Jogos, clique nos <strong>três pontinhos</strong> no
+          alto da janela dele e em <strong>Desinstalar</strong>.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="titulo-problemas">
+      <h2 id="titulo-problemas"><span data-t="problemas">Se não der certo</span></h2>
+      <ul class="lista">
+        <li data-t="prob1">
+          <strong>Não aparece a opção de instalar:</strong> confira se está no Chrome (Android e
+          computador) ou no Safari (iPhone), fora da aba anônima ou privada. Se o app já estiver
+          instalado, a opção some — procure o ícone na tela inicial ou na lista de apps.
+        </li>
+        <li data-t="prob2">
+          <strong>A tela fica em branco:</strong> atualize o navegador e o sistema do aparelho e abra
+          de novo.
+        </li>
+      </ul>
+    </section>
+
+    <p class="rodape">Kobi Jogos · <a href="./">abrir o app</a></p>
+  </main>
+
+  <script>
+    (() => {
+      // Só português: as duas frases do estado, e nada de dicionário.
+      const FRASES = {
+        jaInstalado: 'O Kobi Jogos já está instalado neste aparelho.',
+        instalou: 'Pronto: o Kobi Jogos foi instalado. Abra pelo ícone dele.',
+      };
+      const estado = document.getElementById('estado');
+      const avisar = (chave) => {
+        estado.textContent = FRASES[chave];
+      };
+
+      const ua = navigator.userAgent;
+      // O iPad com iPadOS 13+ se apresenta como Mac: o toque é o que o entrega.
+      const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      const aparelho = ios ? 'ios' : /Android/.test(ua) ? 'android' : 'computador';
+
+      // O bloco do aparelho de quem lê vem primeiro, marcado; os outros seguem abaixo.
+      const doAparelho = document.getElementById(aparelho);
+      doAparelho.querySelector('.seu').hidden = false;
+      doAparelho.parentElement.insertBefore(doAparelho, document.getElementById('android'));
+
+      const botao = document.getElementById('instalar');
+      const abrir = document.getElementById('abrir');
+      let pedido = null;
+
+      const instalado = () =>
+        window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+      /*
+       * Nenhuma página cria o atalho de um app nem o desinstala: o "Criar o atalho" e o
+       * "Desinstalar" levam aos passos do aparelho, e só aparecem com o app instalado (esta página
+       * na janela do app ou, no Chrome, pelo `getInstalledRelatedApps`).
+       */
+      const atalho = document.getElementById('atalho');
+      const desinstalar = document.getElementById('desinstalar');
+      const jaInstalado = async () => {
+        if (instalado()) return true;
+        if (!('getInstalledRelatedApps' in navigator)) return false;
+        try {
+          return (await navigator.getInstalledRelatedApps()).length > 0;
+        } catch {
+          return false;
+        }
+      };
+      jaInstalado().then((sim) => {
+        if (!sim) return;
+        atalho.hidden = false;
+        desinstalar.hidden = false;
+        avisar('jaInstalado');
+      });
+
+      // O botão rola até a seção dele, e o foco vai ao título (o leitor de tela o anuncia).
+      const levarA = (secao, titulo) => {
+        const suave = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+        document.getElementById(secao).scrollIntoView({ behavior: suave ? 'smooth' : 'auto' });
+        document.getElementById(titulo).focus({ preventScroll: true });
+      };
+      atalho.addEventListener('click', () => levarA('criar-atalho', 'titulo-atalho'));
+      desinstalar.addEventListener('click', () => levarA('desinstalacao', 'titulo-desinstalacao'));
+
+      // Com a instalação na mão, ela é o botão cheio, e o "Abrir" passa a vazado.
+      window.addEventListener('beforeinstallprompt', (evento) => {
+        evento.preventDefault();
+        pedido = evento;
+        botao.hidden = false;
+        abrir.classList.remove('botao--cheio');
+      });
+
+      botao.addEventListener('click', async () => {
+        if (pedido === null) return;
+        const atual = pedido;
+        pedido = null;
+        botao.hidden = true;
+        abrir.classList.add('botao--cheio');
+        await atual.prompt();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        botao.hidden = true;
+        abrir.classList.add('botao--cheio');
+        atalho.hidden = false;
+        desinstalar.hidden = false;
+        avisar('instalou');
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { });
+      }
+    })();
+  </script>
+</body>
+
+</html>
