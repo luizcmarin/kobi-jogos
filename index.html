@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" class="kk-theme-light" translate="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kobi Jogos</title>
+  <meta name="description" content="Jogos para o celular e o computador, sem conta, sem anúncio e sem internet. Com Sudoku,
+      Campo Minado, Memória, Cobrinha, o Kobijong e outros." />
+  <link rel="icon" href="./icons/kobi-jogos.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/kobi-jogos-apple-touch-icon.png" />
+  <meta name="theme-color" content="#ffffff" />
+  <script>
+    (() => {
+      const erros = [];
+      let mostrada = false;
+      const anotar = (texto) => {
+        if (erros.length < 6) erros.push(String(texto).slice(0, 800));
+      };
+      const descrever = (motivo) =>
+        motivo instanceof Error
+          ? `${motivo.name}: ${motivo.message}\n${motivo.stack ?? ''}`.trim()
+          : String(motivo);
+
+      addEventListener(
+        'error',
+        (evento) => {
+          const alvo = evento.target;
+          if (evento instanceof ErrorEvent) {
+            anotar(`${descrever(evento.error ?? evento.message)} (${evento.filename}:${evento.lineno})`);
+          } else if (alvo instanceof HTMLScriptElement && alvo.src) {
+            anotar(`não carregou: ${alvo.src}`);
+          } else if (alvo instanceof HTMLLinkElement && alvo.href) {
+            anotar(`não carregou: ${alvo.href}`);
+          }
+        },
+        true,
+      );
+      addEventListener('unhandledrejection', (evento) => anotar(descrever(evento.reason)));
+
+      const mostrar = (forcada) => {
+        const app = document.getElementById('app');
+        if (mostrada || app === null || (!forcada && app.firstElementChild !== null)) return;
+        mostrada = true;
+
+        const caixa = document.createElement('div');
+        caixa.className = 'aviso';
+        caixa.setAttribute('role', 'alert');
+        caixa.innerHTML = `
+          <h2>O Kobi Jogos não abriu</h2>
+          <p>Alguma coisa impediu o aplicativo de começar. A sua partida continua no aparelho.</p>
+          <p>Tente de novo. Se esta tela voltar, mande uma captura dela a quem cuida do app.</p>
+          <pre class="detalhe"></pre>
+          <p>
+            <button type="button" data-acao="recarregar">Tentar de novo</button>
+            <button type="button" data-acao="limpar">Recarregar sem o cache</button>
+          </p>
+        `;
+        caixa.querySelector('.detalhe').textContent = [
+          erros.length > 0 ? erros.join('\n\n') : 'O aplicativo não respondeu em 20 segundos.',
+          navigator.userAgent,
+          location.href,
+        ].join('\n\n');
+        caixa.querySelector('[data-acao="recarregar"]').addEventListener('click', () => {
+          location.reload();
+        });
+        // A cópia do aplicativo (o service worker e o que ele guardou), só a deste app.
+        caixa.querySelector('[data-acao="limpar"]').addEventListener('click', async () => {
+          try {
+            const escopo = new URL('./', location.href).href;
+            const registros = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+            await Promise.all(
+              registros.filter((r) => r.scope === escopo).map((r) => r.unregister()),
+            );
+            const doApp = (nome) =>
+              nome.startsWith('jogos-') || nome.endsWith(`-${escopo}`);
+            const nomes = (await globalThis.caches?.keys()) ?? [];
+            await Promise.all(nomes.filter(doApp).map((nome) => caches.delete(nome)));
+          } finally {
+            location.reload();
+          }
+        });
+
+        if (forcada) app.hidden = true;
+        document.body.append(caixa);
+      };
+
+      window.__falhaDaAbertura = (erro) => {
+        anotar(descrever(erro));
+        mostrar(true);
+      };
+      addEventListener('load', () => {
+        if (erros.length > 0) setTimeout(() => mostrar(false), 1000);
+      });
+      setTimeout(() => mostrar(false), 20000);
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-lwb-iXGF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-H7WSi-PX.css">
+<link rel="manifest" href="./manifest.webmanifest"></head>
+
+<body>
+  <div id="app" aria-busy="true"></div>
+</body>
+
+</html>

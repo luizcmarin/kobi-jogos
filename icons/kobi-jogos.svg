@@ -1,0 +1,21 @@
+<!-- A marca do Kobi Jogos, irmã das do Kobi Go e do Gota: o mesmo K, no vermelho dos jogos (#b3201f). No lugar da
+     perna de baixo, um dado inclinado no meio do lance, com a face do cinco: o sinal de jogo que vale para a estante
+     inteira, e não para um jogo só. Os PNG saem daqui (`bun run icones:jogos`). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656.5 656.5" width="656" height="656" role="img">
+  <title>Kobi Jogos</title>
+  <g fill="#b3201f" transform="translate(0 59.25)">
+    <path d="M0,0 H148.5 l6.62,3.14 c19.71,9.34 26.71,25.87 22.8,53.93 c-2.5,17.95 -12.08,41.18 -23.06,55.93 c-2.87,3.85 -38.88,40.75 -80.03,82 L0,270.5 Z" />
+    <path d="M30.75,537 c-13.44,-3.4 -24.18,-13.42 -28.68,-26.78 C0.05,504.22 0,502.32 0,422.8 V341.5 L341.5,0 H594.5 L328,266.4 C67.78,526.5 61.36,532.84 55.5,535 c-6.75,2.48 -18.94,3.46 -24.75,2 Z" />
+    <!-- O dado: 264 de lado, girado 12° em torno do centro (486, 402), longe da diagonal do K. -->
+    <g transform="rotate(12 486 402)">
+      <rect x="354" y="270" width="264" height="264" rx="52" />
+      <g fill="#ffffff">
+        <circle cx="414" cy="330" r="27" />
+        <circle cx="558" cy="330" r="27" />
+        <circle cx="486" cy="402" r="27" />
+        <circle cx="414" cy="474" r="27" />
+        <circle cx="558" cy="474" r="27" />
+      </g>
+    </g>
+  </g>
+</svg>
