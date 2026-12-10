@@ -2,7 +2,7 @@
 
 Um aplicativo web instalável e gratuito, com jogos que funcionam sem conexão:
 
-- **Raciocínio**: Sudoku e Campo Minado.
+- **Raciocínio**: Sudoku, Campo Minado e Pomar.
 - **Cartas e peças**: Kobijong (Mahjong paciência), Bicharada e Memória.
 - **Reflexo**: Cobrinha, Toupeiras e Quebra-blocos.
 
