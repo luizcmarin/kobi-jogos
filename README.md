@@ -2,9 +2,9 @@
 
 Um aplicativo web instalável e gratuito, com jogos que funcionam sem conexão:
 
-- **Raciocínio**: Sudoku, Campo Minado, Frutas, Caça-palavras, Tintas, Empurra-caixa e Feira.
-- **Cartas e peças**: Paciência, Damas, Kobijong (Mahjong paciência), Bicharada e Memória.
-- **Reflexo**: Cobrinha, Toupeiras, Quebra-blocos e Fliperama.
+- **Raciocínio**: Sudoku, Ladrilhos, Campo Minado, Frutas, Barquinhos, Caça-palavras, Tintas, Empurra-caixa e Feira.
+- **Cartas e peças**: Dominó, Paciência, Damas, Kobijong (Mahjong paciência), Bicharada e Memória.
+- **Reflexo**: Cobrinha, Bolhas, Toupeiras, Quebra-blocos e Fliperama.
 
 ## Privacidade
 
