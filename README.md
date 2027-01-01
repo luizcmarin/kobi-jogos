@@ -8,6 +8,9 @@ Um aplicativo web instalável e gratuito, com trinta jogos que funcionam sem con
   Memória.
 - **Reflexo**: Gato no Telhado, Bolo de Andares, Minigolfe, Cobrinha, Bolhas, Toupeiras, Quebra-blocos e Fliperama.
 
+Para instalar no Android, no iPhone ou no computador, siga o passo a passo em
+<https://jogos.luizcmarin.com.br/instalar.html>.
+
 ## Privacidade
 
 A partida fica no aparelho de quem joga. Não há conta, anúncio nem medição de uso.
