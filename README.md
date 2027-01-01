@@ -1,11 +1,12 @@
 # Kobi Jogos
 
-Um aplicativo web instalável e gratuito, com jogos que funcionam sem conexão:
+Um aplicativo web instalável e gratuito, com trinta jogos que funcionam sem conexão:
 
-- **Raciocínio**: Sudoku, Ladrilhos, Desenho Escondido, Campo Minado, Frutas, Barquinhos, Palpite, Caça-palavras, Tintas,
-  Empurra-caixa e Feira.
-- **Cartas e peças**: Dominó, Paciência, Damas, Mancala, Kobijong (Mahjong paciência), Bicharada e Memória.
-- **Reflexo**: Gato no Telhado, Minigolfe, Cobrinha, Bolhas, Toupeiras, Quebra-blocos e Fliperama.
+- **Raciocínio**: Sudoku, Pontes, Ladrilhos, Desenho Escondido, Campo Minado, Jardim, Frutas, Barquinhos, Vaga-lumes,
+  Palpite, Caça-palavras, Tintas, Empurra-caixa e Feira.
+- **Cartas e peças**: Dominó, Quatro em Linha, Paciência, Damas, Mancala, Kobijong (Mahjong paciência), Bicharada e
+  Memória.
+- **Reflexo**: Gato no Telhado, Bolo de Andares, Minigolfe, Cobrinha, Bolhas, Toupeiras, Quebra-blocos e Fliperama.
 
 ## Privacidade
 
